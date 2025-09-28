@@ -1,0 +1,95 @@
+import tkinter
+from tkinter import messagebox
+
+current_player = "X"
+markers = []  # stockage des boutons
+
+# Vérification du gagnant
+def check_win():
+    # lignes
+    for i in range(3):
+        if markers[i][0]["text"] != "" and \
+           markers[i][0]["text"] == markers[i][1]["text"] == markers[i][2]["text"]:
+            return markers[i][0]["text"]
+
+    # colonnes
+    for j in range(3):
+        if markers[0][j]["text"] != "" and \
+           markers[0][j]["text"] == markers[1][j]["text"] == markers[2][j]["text"]:
+            return markers[0][j]["text"]
+
+    # diagonales
+    if markers[0][0]["text"] != "" and \
+       markers[0][0]["text"] == markers[1][1]["text"] == markers[2][2]["text"]:
+        return markers[0][0]["text"]
+
+    if markers[0][2]["text"] != "" and \
+       markers[0][2]["text"] == markers[1][1]["text"] == markers[2][0]["text"]:
+        return markers[0][2]["text"]
+
+    return None
+
+# Vérification du nul
+def check_draw():
+    for i in range(3):
+        for j in range(3):
+            if markers[i][j]["text"] == "":
+                return False
+    return True
+
+# Placement des marqueurs
+def place_marker(a, b):
+    global current_player
+
+    clicked_button = markers[a][b]
+
+    # empêcher d'écraser un coup déjà joué
+    if clicked_button["text"] != "":
+        return
+
+    clicked_button.config(text=current_player)
+
+    # vérifier si victoire
+    winner = check_win()
+    if winner:
+        messagebox.showinfo("Fin de partie", f"Le joueur {winner} a gagné !")
+        reset_game()
+        return
+
+    # vérifier si nul
+    if check_draw():
+        messagebox.showinfo("Fin de partie", "Match nul !")
+        reset_game()
+        return
+
+    # changer de joueur
+    current_player = "O" if current_player == "X" else "X"
+
+# Réinitialiser la partie
+def reset_game():
+    global current_player
+    current_player = "X"
+    for i in range(3):
+        for j in range(3):
+            markers[i][j].config(text="")
+
+# Dessiner la grille
+def draw_grid():
+    for i in range(3):
+        row_buttons = []
+        for j in range(3):
+            button = tkinter.Button(root,
+                                    font=('Arial', 60),
+                                    width=3,
+                                    height=1,
+                                    text="",
+                                    command=lambda r=i, c=j: place_marker(r, c))
+            button.grid(row=i, column=j)
+            row_buttons.append(button)
+        markers.append(row_buttons)
+
+# Création de la fenêtre
+root = tkinter.Tk()
+root.title("Morpion")
+draw_grid()
+root.mainloop()
